@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sequences — ChatLoop{% endblock %}
+{% block content %}
+<h1>Sequences / drip campaigns</h1>
+<div class="card">
+<form method="post">
+<label>Name<input name="name" placeholder="e.g. 3-day welcome drip"></label>
+<div id="steps">
+<div><label>Message 1<textarea name="message" rows="2"></textarea></label><label>Delay before it (hours)<input name="delay_hours" value="0"></label></div>
+<div><label>Message 2<textarea name="message" rows="2"></textarea></label><label>Delay before it (hours)<input name="delay_hours" value="24"></label></div>
+<div><label>Message 3<textarea name="message" rows="2"></textarea></label><label>Delay before it (hours)<input name="delay_hours" value="48"></label></div>
+</div>
+<button class="btn">Create sequence</button></form>
+</div>
+<table><tr><th>Name</th><th>Status</th><th>Steps</th><th>Active enrollments</th><th></th></tr>
+{% for s in sequences %}
+<tr><td><a href="/sequences/{{ s.id }}">{{ s.name }}</a></td><td>{{ s.status }}</td><td>{{ s.steps }}</td><td>{{ s.active }}</td>
+<td><form class="inline" method="post" action="/sequences/{{ s.id }}/status"><input type="hidden" name="status" value="live"><button class="btn small">Go live</button></form>
+<form class="inline" method="post" action="/sequences/run-due"><button class="btn small secondary">Run due steps</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No sequences yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

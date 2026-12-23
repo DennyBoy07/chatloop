@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Segments — ChatLoop{% endblock %}
+{% block content %}
+<h1>Audience segments</h1>
+<form method="get" style="display:flex;gap:8px;margin-bottom:12px">
+<select name="tag"><option value="">Any tag</option>{% for t in tags %}<option {% if tag==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+<input name="field" placeholder="Field name (e.g. interest)" value="{{ field }}">
+<input name="value" placeholder="Field value" value="{{ value }}">
+<button class="btn secondary">Build segment</button></form>
+<p class="muted">{{ contacts|length }} contact(s) match.</p>
+<table><tr><th>Name</th><th>Email</th><th>Channel</th><th>Tags</th></tr>
+{% for c in contacts %}<tr><td><a href="/contacts/{{ c.id }}">{{ c.name }}</a></td><td>{{ c.email or '' }}</td><td>{{ c.channel }}</td><td>{% for t in c.tags|fromjson %}<span class="pill">{{ t }}</span>{% endfor %}</td></tr>{% endfor %}
+</table>
+{% endblock %}

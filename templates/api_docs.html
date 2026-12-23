@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}API docs — ChatLoop{% endblock %}
+{% block content %}
+<h1>Public REST API</h1>
+<p class="muted">Authenticate with <code>X-API-Key</code> header (create a key in <a href="/settings">Settings</a>).</p>
+<div class="card"><pre>GET    /api/v1/contacts              — list contacts
+POST   /api/v1/contacts              — create contact {"name","email","phone","channel","tags":[]}
+GET    /api/v1/contacts/&lt;id&gt;         — get one contact
+PATCH  /api/v1/contacts/&lt;id&gt;         — update contact (fields, tags)
+DELETE /api/v1/contacts/&lt;id&gt;         — delete contact
+GET    /api/v1/flows                 — list flows
+POST   /api/v1/send                  — send a message {"contact_id","text"}
+POST   /api/v1/broadcasts            — create a broadcast {"name","channel","message","segment":{}}</pre></div>
+<p class="muted">Webhooks: POST an event to <code>/webhook/&lt;channel&gt;</code> with JSON <code>{"kind":"dm"|"comment"|"story_reply"|"follow"|"ad_click","text":"…","name":"…","external_id":"…"}</code> — the flow engine runs it. GET with <code>hub.challenge</code> returns the challenge (Meta verification style).</p>
+<p><a href="/webhook-logs">View webhook logs →</a></p>
+{% endblock %}

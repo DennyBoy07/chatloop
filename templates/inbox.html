@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Inbox — ChatLoop{% endblock %}
+{% block content %}
+<h1>Unified Inbox</h1>
+<form method="get" style="display:flex;gap:8px;margin-bottom:12px">
+<select name="label"><option value="">All labels</option>{% for l in labels %}<option {% if label==l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="assignee"><option value="">All agents</option>{% for u in users %}<option {% if assignee==u.username %}selected{% endif %}>{{ u.username }}</option>{% endfor %}</select>
+<button class="btn secondary">Filter</button>
+<a class="btn secondary" href="/inbox/rules">Inbox rules</a></form>
+<table><tr><th>Contact</th><th>Channel</th><th>Status</th><th>Assigned to</th><th>Labels</th><th>Paused</th></tr>
+{% for c in conversations %}
+<tr><td><a href="/inbox/{{ c.contact_id }}">{{ c.contact_name }}</a></td><td>{{ c.contact_channel }}</td>
+<td>{{ c.status }}</td><td>{{ c.assigned_to or '—' }}</td>
+<td>{% for l in c.labels|fromjson %}<span class="pill">{{ l }}</span>{% endfor %}</td>
+<td>{% if c.paused %}⏸ yes{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No conversations yet — run something in the <a href="/simulator">Simulator</a>.</td></tr>{% endfor %}
+</table>
+{% endblock %}

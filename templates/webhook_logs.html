@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Webhook logs — ChatLoop{% endblock %}
+{% block content %}
+<h1>Webhook logs</h1>
+<table><tr><th>URL</th><th>Event</th><th>Status</th><th>Payload</th><th>When</th></tr>
+{% for l in logs %}<tr><td>{{ l.url }}</td><td>{{ l.event }}</td><td>{{ l.status }}</td><td class="muted">{{ l.payload }}</td><td>{{ l.created }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No webhook activity yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

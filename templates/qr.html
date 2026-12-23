@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}QR code — ChatLoop{% endblock %}
+{% block content %}
+<h1>QR code: {{ tool.name }}</h1>
+<p class="muted">Print it on packaging, flyers or event stands — scanning opens the linked flow.</p>
+<p><a href="{{ tool.url }}">{{ tool.url }}</a></p>
+{% if img %}<img class="qr" src="{{ img }}" alt="QR code">{% else %}
+<div class="alert">QR image needs the <code>qrcode</code> package (<code>pip install qrcode[pil]</code>). The link above works without it.</div>{% endif %}
+<p><a class="btn secondary" href="/growth">← Back to growth tools</a></p>
+{% endblock %}

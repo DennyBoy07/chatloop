@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ChatLoop{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+{% if overage %}<div class="alert">⚠️ Active contacts this month ({{ active }}) are near your limit ({{ limit }}). Set an overage threshold in <a href="/settings">Settings</a>.</div>{% endif %}
+<div class="grid">
+<div class="stat"><b>{{ stats.flows }}</b><span>Flows ({{ stats.live_flows }} live)</span></div>
+<div class="stat"><b>{{ stats.contacts }}</b><span>Contacts</span></div>
+<div class="stat"><b>{{ stats.open_conversations }}</b><span>Open conversations</span></div>
+<div class="stat"><b>{{ stats.messages }}</b><span>Messages</span></div>
+<div class="stat"><b>{{ stats.broadcasts }}</b><span>Broadcasts</span></div>
+<div class="stat"><b>{{ stats.sequences }}</b><span>Sequences</span></div>
+</div>
+<h2>Automation insights — funnel</h2>
+<div class="card">
+<table><tr><th>Flow</th><th>Sent</th><th>Completed</th><th>Completion</th></tr>
+{% for f in funnel %}
+<tr><td>{{ f.name }}</td><td>{{ f.sent or 0 }}</td><td>{{ f.completed or 0 }}</td>
+<td>{% if f.sent %}{{ ((f.completed or 0) * 100 // f.sent) }}%{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No flow runs yet — try the <a href="/simulator">Simulator</a>.</td></tr>
+{% endfor %}</table>
+</div>
+<h2>Recent messages</h2>
+<div class="card">
+{% for m in recent %}
+<div><span class="pill">{{ m.channel }} · {{ m.direction }}</span> <b>{{ m.contact_name or '—' }}</b>: {{ m.text }} <span class="muted">{{ m.created }}</span></div>
+{% else %}<p class="muted">No messages yet.</p>{% endfor %}
+</div>
+<p><a class="btn" href="/simulator">Open the Simulator — try a flow with zero setup</a>
+<a class="btn secondary" href="/templates">Browse flow templates</a></p>
+{% endblock %}

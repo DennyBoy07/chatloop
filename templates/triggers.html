@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Triggers — ChatLoop{% endblock %}
+{% block content %}
+<h1>Triggers</h1>
+<div class="card">
+<form method="post">
+<label>Flow<select name="flow_id">{% for f in flows %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></label>
+<label>Type<select name="type">{% for t in trigger_types %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Keyword (for keyword triggers)<input name="keyword" placeholder="e.g. guide"></label>
+<label>Conversation starter text<input name="starter" placeholder="e.g. Book now"></label>
+<label>Ad ID (for click-to-WhatsApp ads)<input name="ad_id" placeholder="optional"></label>
+<button class="btn">Add trigger</button>
+</form>
+</div>
+<table><tr><th>Type</th><th>Flow</th><th>Config</th><th></th></tr>
+{% for t in triggers %}
+<tr><td><span class="pill">{{ t.type }}</span></td><td>{{ t.flow_name }}</td><td class="muted">{{ t.config }}</td>
+<td><form class="inline" method="post" action="/triggers/{{ t.id }}/delete"><button class="btn small danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">No triggers yet.</td></tr>{% endfor %}
+</table>
+<h2>All 13 trigger types</h2>
+<p class="muted">Instagram: comment (any / keyword), story reply, story mention, DM keyword, follow-to-DM, live-to-DM, conversation starters, default reply · Facebook: post comment, Messenger keyword · WhatsApp: click-to-WhatsApp ads · TikTok: comment / DM.</p>
+{% endblock %}

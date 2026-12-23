@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Contacts — ChatLoop{% endblock %}
+{% block content %}
+<h1>Contacts &amp; CRM</h1>
+<p><a class="btn" href="/contacts/import">⇪ Import CSV</a> <a class="btn secondary" href="/contacts/export">⇩ Export CSV</a> <a class="btn secondary" href="/fields">User / Bot / System fields</a> <a class="btn secondary" href="/segments">Segments</a></p>
+<form method="get" style="display:flex;gap:8px;margin-bottom:12px">
+<input name="q" placeholder="Search name or email…" value="{{ q }}">
+<select name="tag"><option value="">All tags</option>{% for t in tags %}<option {% if tag==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+<button class="btn secondary">Filter</button></form>
+<table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Channel</th><th>Country</th><th>Tags</th></tr>
+{% for c in contacts %}
+<tr><td><a href="/contacts/{{ c.id }}">{{ c.name or '—' }}</a></td><td>{{ c.email or '' }}</td><td>{{ c.phone or '' }}</td><td>{{ c.channel }}</td><td>{{ c.country or '' }}</td>
+<td>{% for t in c.tags|fromjson %}<span class="pill">{{ t }}</span>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No contacts yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Team — ChatLoop{% endblock %}
+{% block content %}
+<h1>Team &amp; admin</h1>
+<h2>Users &amp; seats</h2>
+<table><tr><th>Username</th><th>Role</th><th>Created</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ u.created }}</td>
+<td>{% if u.username!='admin' %}<form class="inline" method="post" action="/team/user/{{ u.id }}/delete"><button class="btn small danger">Remove</button></form>{% endif %}</td></tr>
+{% endfor %}</table>
+<div class="card">
+<form method="post"><input type="hidden" name="form" value="user">
+<label>Username<input name="username" required></label>
+<label>Password<input name="password" value="chatloop"></label>
+<label>Role<select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
+<button class="btn">Add user</button></form>
+<p class="muted">Roles: owner (everything) · admin (manage team, delete) · editor (build flows) · agent (inbox only) · viewer (read-only). Plan seat counts in the original were 1–10 users by plan; ChatLoop has no seat limit — free.</p>
+</div>
+<h2>Folders</h2>
+<table><tr><th>Folder</th></tr>
+{% for f in folders %}<tr><td>{{ f.name }}</td></tr>{% else %}<tr><td class="muted">No folders yet.</td></tr>{% endfor %}</table>
+<div class="card">
+<form method="post"><input type="hidden" name="form" value="folder">
+<label>Folder name<input name="name" required></label>
+<button class="btn">Add folder</button></form></div>
+{% endblock %}

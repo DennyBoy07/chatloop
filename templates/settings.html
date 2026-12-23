@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Settings — ChatLoop{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<div class="card">
+<form method="post">
+<label>Business name<input name="business_name" value="{{ s.business_name }}"></label>
+<label>Active contact limit (monthly)<input name="active_contact_limit" value="{{ s.active_contact_limit }}"></label>
+<label>Overage threshold (contacts — notify when reached)<input name="overage_threshold" value="{{ s.overage_threshold }}" placeholder="e.g. 2000"></label>
+<label>Overage notification email<input name="overage_notify_email" value="{{ s.overage_notify_email }}"></label>
+<h3>AI (bring your own key)</h3>
+<p class="muted">AI is off by default and works offline with a deterministic fallback. Add an OpenAI-compatible key to use live AI. Pricing note: one Dec 2026 source claims the original's AI is a $29/mo add-on; most sources say Pro-included.</p>
+<label><input type="checkbox" name="ai_enabled" {% if s.ai_enabled=='1' %}checked{% endif %} style="width:auto"> Enable live AI</label>
+<label>AI API key<input name="ai_api_key" value="{{ s.ai_api_key }}" placeholder="sk-… (your own key)"></label>
+<label>AI API base URL<input name="ai_api_base" value="{{ s.ai_api_base }}"></label>
+<label>AI model<input name="ai_model" value="{{ s.ai_model }}"></label>
+<button class="btn">Save settings</button></form>
+</div>
+<h2>REST API keys</h2>
+<div class="card">
+<form method="post" action="/settings/api-key">
+<label>Key name<input name="name" value="Default"></label>
+<button class="btn">Create API key</button></form>
+<table><tr><th>Name</th><th>Key</th><th></th></tr>
+{% for k in keys %}<tr><td>{{ k.name }}</td><td><code>{{ k.key }}</code></td>
+<td><form class="inline" method="post" action="/settings/api-key/{{ k.id }}/delete"><button class="btn small danger">Revoke</button></form></td></tr>
+{% else %}<tr><td colspan="3" class="muted">No API keys yet — create one to use the REST API (see <a href="/api/docs">API docs</a>).</td></tr>{% endfor %}
+</table>
+</div>
+<p class="muted">Partner status: ChatLoop is an independent free clone, not a Meta or TikTok partner. Official partner approval (Meta App Review / TikTok partner) is your own account step when you connect live channels.</p>
+{% endblock %}

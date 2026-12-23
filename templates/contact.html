@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Contact — ChatLoop{% endblock %}
+{% block content %}
+<h1>{{ contact.name or 'Contact' }}</h1>
+<div class="card">
+<form method="post" action="/contacts/{{ contact.id }}/update">
+<label>Name<input name="name" value="{{ contact.name or '' }}"></label>
+<label>Email<input name="email" value="{{ contact.email or '' }}"></label>
+<label>Phone<input name="phone" value="{{ contact.phone or '' }}"></label>
+<label>Country<input name="country" value="{{ contact.country or '' }}" placeholder="e.g. IN"></label>
+<label>Tags (comma-separated)<input name="tags" value="{{ (contact.tags|fromjson)|join(', ') }}"></label>
+<h3>Custom fields</h3>
+{% for f in fields %}
+{% if f.scope=='user' %}
+<label>{{ f.name }} (user field)<input name="field_{{ f.name }}" value="{{ (contact.fields|fromjson).get(f.name,'') }}"></label>
+{% endif %}{% endfor %}
+<button class="btn">Save contact</button></form>
+</div>
+<h2>Recent messages</h2>
+<div class="card">
+{% for m in messages %}<div><span class="pill">{{ m.direction }} · {{ m.kind }}</span> {{ m.text }} <span class="muted">{{ m.created }}</span></div>
+{% else %}<p class="muted">No messages.</p>{% endfor %}
+</div>
+{% endblock %}

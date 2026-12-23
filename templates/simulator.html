@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Simulator — ChatLoop{% endblock %}
+{% block content %}
+<h1>Offline Simulator</h1>
+<p class="muted">Test any flow end-to-end with no live account. Pick a channel and event type, type what a customer would send, and watch the flow run. Live delivery needs your own Meta/TikTok/Twilio credentials — see <a href="/channels">Channels</a>.</p>
+<div class="card">
+<form method="post">
+<label>Your name<input name="name" value="Test User"></label>
+<label>Channel<select name="channel">{% for k,v in channels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+<label>Event type<select name="kind">
+<option value="dm">DM</option><option value="comment">Comment on post</option>
+<option value="story_reply">Story reply</option><option value="story_mention">Story mention</option>
+<option value="follow">New follow</option><option value="live_comment">Live comment</option>
+<option value="conversation_starter">Conversation starter</option><option value="ad_click">Click-to-WhatsApp ad click</option>
+</select></label>
+<label>Message / comment text<input name="text" placeholder="e.g. guide"></label>
+<label>Ad ID (for ad clicks)<input name="ad_id" placeholder="optional"></label>
+<button class="btn">▶ Run simulation</button></form>
+</div>
+{% if result %}
+<div class="card">
+<h2>Result</h2>
+{% if result.matched %}
+<p><span class="badge">flow matched</span> Flow #{{ result.flow_id }} via trigger <b>{{ result.trigger }}</b></p>
+{% for m in result.out %}
+<div class="msg out"><b>Bot [{{ m.kind }}]</b><br>{{ m.text }}{% if m.buttons %} {% for b in m.buttons %}<span class="pill">{{ b.label }}</span>{% endfor %}{% endif %}{% if m.quick_replies %} {% for q in m.quick_replies %}<span class="pill">{{ q }}</span>{% endfor %}{% endif %}</div>
+{% endfor %}
+{% if result.actions %}<p class="muted">Actions: {% for a in result.actions %}{{ a.action }} {% endfor %}</p>{% endif %}
+{% if result.paused %}<div class="alert">Automation is paused for this contact (human takeover).</div>{% endif %}
+{% else %}
+<p class="muted">No trigger matched this event. {% if result.missed_comments %}({{ result.missed_comments }} missed comment(s) on record — use Rewind below.){% endif %} Check your triggers, or add a Default Reply trigger as a catch-all.</p>
+{% endif %}
+<p><a href="/inbox/{{ result.contact_id }}">Open in Inbox →</a></p>
+</div>
+{% endif %}
+<div class="card">
+<h3>Rewind — missed comments</h3>
+<p class="muted">Re-run trigger matching over recent comments/story replies that never started a flow, and deliver the replies now.</p>
+<button class="btn secondary" onclick="fetch('/simulator/rewind',{method:'POST'}).then(r=>r.json()).then(d=>alert('Replayed '+d.replayed+' missed comment(s).'))">↩ Rewind missed comments</button>
+</div>
+<h2>Live flows &amp; triggers</h2>
+<table><tr><th>Trigger</th><th>Flow</th></tr>
+{% for t in triggers %}<tr><td><span class="pill">{{ t.type }}</span> <span class="muted">{{ t.config }}</span></td><td>{{ t.flow_name }}</td></tr>{% else %}<tr><td colspan="2" class="muted">No triggers yet — create a flow from a template.</td></tr>{% endfor %}
+</table>
+{% endblock %}

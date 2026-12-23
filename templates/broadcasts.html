@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Broadcasts — ChatLoop{% endblock %}
+{% block content %}
+<h1>Broadcasts</h1>
+<div class="card">
+<form method="post">
+<label>Name<input name="name" placeholder="e.g. Weekend sale"></label>
+<label>Channel<select name="channel">{% for k,v in channels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+<label>Message<textarea name="message" rows="3" placeholder="Hi {{first_name}}! …"></textarea></label>
+<label>Segment by tag (optional)<input name="tag" placeholder="e.g. lead"></label>
+<label>Schedule for (optional)<input type="datetime-local" name="scheduled_at"></label>
+<button class="btn">Save broadcast</button></form>
+<p class="muted">WhatsApp broadcasts are sent as template messages (Meta rates apply, no markup) — in the simulator they are recorded as sent. Scheduled broadcasts are sent when due; press “Send due broadcasts” (or call POST /broadcasts/run-due) to deliver them.</p>
+<p><form method="post" action="/broadcasts/run-due" style="display:inline"><button class="btn secondary">Send due broadcasts</button></form></p>
+</div>
+<table><tr><th>Name</th><th>Channel</th><th>Status</th><th>Sent</th><th>Scheduled</th><th></th></tr>
+{% for b in broadcasts %}
+<tr><td>{{ b.name }}</td><td>{{ b.channel }}</td><td>{{ b.status }}</td><td>{{ b.sent_count }}</td><td>{{ b.scheduled_at or '—' }}</td>
+<td>{% if b.status!='sent' %}<form class="inline" method="post" action="/broadcasts/{{ b.id }}/send"><button class="btn small">Send now</button></form>{% endif %}
+<form class="inline" method="post" action="/broadcasts/{{ b.id }}/delete" onsubmit="return confirm('Delete?')"><button class="btn small danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No broadcasts yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

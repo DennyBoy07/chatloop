@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Import contacts — ChatLoop{% endblock %}
+{% block content %}
+<h1>Import contacts (CSV)</h1>
+{% if imported is not none %}<div class="ok">Imported {{ imported }} contact(s).</div>{% endif %}
+<div class="card">
+<form method="post" enctype="multipart/form-data">
+<label>CSV file<input type="file" name="file" accept=".csv"></label>
+<label>…or paste CSV here<textarea name="csv_text" rows="6" placeholder="name,email,phone,channel,tags&#10;Asha,asha@example.com,,instagram,lead"></textarea></label>
+<button class="btn">Import</button></form>
+<p class="muted">Columns: name, email, phone, channel, tags (semicolon-separated). Existing contacts are not de-duplicated — re-importing creates a second row; de-dupe by email before importing.</p>
+</div>
+{% endblock %}

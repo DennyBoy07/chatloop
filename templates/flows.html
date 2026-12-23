@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Flows — ChatLoop{% endblock %}
+{% block content %}
+<h1>Flows</h1>
+<p><a class="btn" href="/flows/new">+ New flow</a> <a class="btn secondary" href="/templates">From template</a></p>
+<form method="get" style="display:flex;gap:8px;margin-bottom:12px">
+<input name="q" placeholder="Search flows…" value="{{ q }}">
+<select name="folder"><option value="">All folders</option>
+{% for f in folders %}<option {% if folder==f.name %}selected{% endif %}>{{ f.name }}</option>{% endfor %}</select>
+<button class="btn secondary">Filter</button></form>
+<table><tr><th>Name</th><th>Folder</th><th>Status</th><th>Steps</th><th>Triggers</th><th>Version</th><th></th></tr>
+{% for f in flows %}
+<tr><td><a href="/flows/{{ f.id }}">{{ f.name }}</a></td><td>{{ f.folder }}</td>
+<td>{% if f.status=='live' %}<span class="badge">live</span>{% elif f.status=='paused' %}<span class="badge amber">paused</span>{% else %}<span class="badge grey">draft</span>{% endif %}</td>
+<td>{{ f.steps }}</td><td>{{ f.triggers }}</td><td>v{{ f.version }}</td>
+<td>
+<form class="inline" method="post" action="/flows/{{ f.id }}/status"><input type="hidden" name="status" value="live"><button class="btn small">Go live</button></form>
+<form class="inline" method="post" action="/flows/{{ f.id }}/duplicate"><button class="btn small secondary">Duplicate</button></form>
+<form class="inline" method="post" action="/flows/{{ f.id }}/delete" onsubmit="return confirm('Delete this flow?')"><button class="btn small danger">Delete</button></form>
+</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No flows yet — start from a template.</td></tr>{% endfor %}
+</table>
+{% endblock %}

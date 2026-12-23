@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ product.name }} — ChatLoop catalog</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main><div class="card" style="max-width:520px;margin:60px auto;text-align:center">
+{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" style="max-width:100%;border-radius:10px">{% endif %}
+<h1>{{ product.name }}</h1><p><b>${{ product.price }}</b></p>
+{% if product.url %}<p><a class="btn" href="{{ product.url }}">Buy now</a></p>{% endif %}
+<p class="muted">Shown in chat via the product catalog.</p></div></main></body></html>

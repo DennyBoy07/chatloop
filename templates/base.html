@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ChatLoop{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#6c5ce7">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">💬 ChatLoop <span class="ver">v{{ version }}</span></a>
+  {% if user %}
+  <nav>
+    <a href="/">Dashboard</a>
+    <a href="/flows">Flows</a>
+    <a href="/templates">Templates</a>
+    <a href="/triggers">Triggers</a>
+    <a href="/channels">Channels</a>
+    <a href="/inbox">Inbox</a>
+    <a href="/simulator">Simulator</a>
+    <a href="/contacts">Contacts</a>
+    <a href="/broadcasts">Broadcasts</a>
+    <a href="/sequences">Sequences</a>
+    <a href="/growth">Growth</a>
+    <a href="/ecommerce">Shop</a>
+    <a href="/analytics">Analytics</a>
+    <a href="/integrations">Integrations</a>
+    <a href="/ai">AI</a>
+    {% if role in ('owner','admin') %}<a href="/team">Team</a>{% endif %}
+    <a href="/settings">Settings</a>
+  </nav>
+  <span class="who">{{ user }} ({{ role }}) · <a href="/logout">Logout</a></span>
+  {% endif %}
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>ChatLoop {{ version }} — free &amp; open source (MIT). No live channel account needed: use the Simulator.</footer>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}</script>
+</body>
+</html>

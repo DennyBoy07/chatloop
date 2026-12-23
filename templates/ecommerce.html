@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Shop — ChatLoop{% endblock %}
+{% block content %}
+<h1>E-commerce &amp; payments</h1>
+<p class="muted">Shopify (BYOK store + access token), Stripe / PayPal (BYOK keys) — connect them in <a href="/integrations">Integrations</a>. Payments are simulated offline until your own keys are added.</p>
+<h2>Product catalog (shown in chat)</h2>
+<div class="card">
+<form method="post"><input type="hidden" name="form" value="product">
+<label>Name<input name="name" required></label>
+<label>Price<input name="price" type="number" step="0.01" value="0"></label>
+<label>Image URL<input name="image_url"></label>
+<label>Product URL<input name="url"></label>
+<button class="btn">Add product</button></form></div>
+<table><tr><th>Product</th><th>Price</th><th>Catalog link</th></tr>
+{% for p in products %}<tr><td>{{ p.name }}</td><td>${{ p.price }}</td><td><a href="/catalog/{{ p.id }}">/catalog/{{ p.id }}</a></td></tr>
+{% else %}<tr><td colspan="3" class="muted">No products yet.</td></tr>{% endfor %}</table>
+<h2>Personalized coupons</h2>
+<div class="card">
+<form method="post"><input type="hidden" name="form" value="coupon">
+<label>Code<input name="code" placeholder="WELCOME10"></label>
+<label>Discount<input name="discount" placeholder="10% off"></label>
+<label>Product<select name="product_id"><option value="">Any product</option>{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<button class="btn">Create coupon</button></form></div>
+<table><tr><th>Code</th><th>Discount</th></tr>
+{% for c in coupons %}<tr><td>{{ c.code }}</td><td>{{ c.discount }}</td></tr>{% else %}<tr><td colspan="2" class="muted">No coupons yet.</td></tr>{% endfor %}</table>
+<h2>Orders</h2>
+<div class="card">
+<form method="post"><input type="hidden" name="form" value="order">
+<label>Contact<select name="contact_id">{% for c in contacts %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+<label>Product<select name="product_id">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label>Status<select name="status"><option>pending</option><option>paid</option><option>shipped</option><option>delivered</option><option>abandoned</option></select></label>
+<label>Total<input name="total" type="number" step="0.01" value="0"></label>
+<button class="btn">Add order</button></form></div>
+<table><tr><th>Contact</th><th>Product</th><th>Status</th><th>Total</th></tr>
+{% for o in orders %}<tr><td>{{ o.contact_name }}</td><td>{{ o.product_name }}</td><td>{{ o.status }}</td><td>${{ o.total }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No orders yet.</td></tr>{% endfor %}</table>
+<h2>Abandoned cart</h2>
+<div class="card"><p class="muted">Trigger the cart-recovery flow for a contact (uses the “Abandoned Cart Recovery” template flow).</p>
+<form method="post" action="/ecommerce/cart-abandoned">
+<label>Contact<select name="contact_id">{% for c in contacts %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+<button class="btn">Send cart recovery flow</button></form></div>
+{% endblock %}

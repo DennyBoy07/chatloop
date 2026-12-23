@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ flow.name }} — Flow Builder{% endblock %}
+{% block content %}
+<h1>{{ flow.name }} <span class="badge {% if flow.status!='live' %}grey{% endif %}">{{ flow.status }}</span> <span class="muted">v{{ flow.version }}</span></h1>
+<div class="toolbar">
+<button onclick="addStep('text')">+ Text</button>
+<button onclick="addStep('image')">+ Image</button>
+<button onclick="addStep('video')">+ Video</button>
+<button onclick="addStep('gallery')">+ Gallery</button>
+<button onclick="addStep('capture')">+ Data capture</button>
+<button onclick="addStep('condition')">+ Condition</button>
+<button onclick="addStep('randomizer')">+ Randomizer</button>
+<button onclick="addStep('delay')">+ Smart delay</button>
+<button onclick="addStep('action')">+ Action</button>
+<button onclick="addStep('start_flow')">+ Start another flow</button>
+<button onclick="addStep('send_sms')">+ Send SMS</button>
+<button onclick="addStep('send_email')">+ Send email</button>
+<button onclick="addStep('ai_step')">+ AI step</button>
+<button onclick="addStep('webhook')">+ Webhook</button>
+<button onclick="addStep('note')">+ Note</button>
+<button onclick="autoArrange()">⇪ Auto-arrange</button>
+<button onclick="saveFlow()" class="btn" style="border:0">💾 Save flow</button>
+<span id="saveMsg" class="muted"></span>
+</div>
+<div class="builder">
+<div class="canvas" id="canvas"></div>
+<div class="side">
+<h3>Edit step</h3>
+<div id="editor"><p class="muted">Click a step on the canvas to edit it.</p></div>
+<h3>Triggers</h3>
+{% for t in triggers %}<div><span class="pill">{{ t.type }}</span> <span class="muted">{{ t.config }}</span></div>{% else %}<p class="muted">No triggers yet — add one in <a href="/triggers">Triggers</a>.</p>{% endfor %}
+<h3>Version history</h3>
+{% for v in versions %}<div>v{{ v.version }} · {{ v.created }}
+<form class="inline" method="post" action="/flows/{{ flow.id }}/restore/{{ v.id }}"><button class="btn small secondary">Restore</button></form></div>
+{% else %}<p class="muted">No earlier versions.</p>{% endfor %}
+<h3>Status</h3>
+<form method="post" action="/flows/{{ flow.id }}/status">
+<select name="status"><option value="draft" {% if flow.status=='draft' %}selected{% endif %}>draft</option>
+<option value="live" {% if flow.status=='live' %}selected{% endif %}>live</option>
+<option value="paused" {% if flow.status=='paused' %}selected{% endif %}>paused</option></select>
+<button class="btn small" style="margin-top:6px">Set status</button></form>
+</div>
+</div>
+<script>
+let steps = {{ steps_json|map(attribute='data')|list|tojson }};
+let stepKinds = {{ steps_json|map(attribute='kind')|list|tojson }};
+let stepXY = {{ steps_json|map(attribute='x')|list|tojson }}.map((x,i)=>({x:x,y:{{ steps_json|map(attribute='y')|list|tojson }}[i]}));
+let selected = null;
+const canvas = document.getElementById('canvas');
+function label(s){return (s.data.text||s.data.prompt||s.data.action||s.data.goal||s.data.url||s.kind||'').slice(0,80);}
+function render(){
+  canvas.innerHTML='';
+  steps.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='node'+(selected===i?' selected':'');
+    d.style.left=(stepXY[i].x)+'px'; d.style.top=(stepXY[i].y)+'px';
+    d.innerHTML='<button class="del" onclick="event.stopPropagation();delStep('+i+')">✕</button><div class="kind">'+stepKinds[i]+' · #'+(i+1)+'</div><div>'+escapeHtml(label({kind:stepKinds[i],data:s}))+'</div>';
+    d.onclick=()=>{selected=i;render();showEditor();};
+    d.onmousedown=(e)=>{if(e.target.className==='del')return;const ox=e.clientX-stepXY[i].x,oy=e.clientY-stepXY[i].y;
+      const mv=(ev)=>{stepXY[i].x=Math.max(0,ev.clientX-ox);stepXY[i].y=Math.max(0,ev.clientY-oy);d.style.left=stepXY[i].x+'px';d.style.top=stepXY[i].y+'px';};
+      const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);};
+      document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);};
+    canvas.appendChild(d);
+  });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function addStep(kind){
+  const defaults={text:{text:'Hi {{first_name}}!'},image:{text:'',media_url:''},video:{text:'',media_url:''},
+    gallery:{text:'',items:[{title:'Product 1',subtitle:'',image_url:''}]},
+    capture:{prompt:'What is your email?',field:'email',capture_type:'email'},
+    condition:{condition:{field:'tag',operator:'has_tag',value:''},then_step:null,else_step:null},
+    randomizer:{variants:[1,2],weights:[50,50]},
+    delay:{seconds:3600,mode:'seconds'},
+    action:{action:'add_tag',tag:''},start_flow:{flow_id:''},
+    send_sms:{text:''},send_email:{subject:'',text:''},
+    ai_step:{goal:'collect information'},webhook:{url:'',event:'flow_step'},note:{text:''}};
+  steps.push(defaults[kind]||{}); stepKinds.push(kind);
+  stepXY.push({x:40+(steps.length%2)*320,y:40+steps.length*110});
+  selected=steps.length-1; render(); showEditor();
+}
+function delStep(i){steps.splice(i,1);stepKinds.splice(i,1);stepXY.splice(i,1);selected=null;render();document.getElementById('editor').innerHTML='<p class="muted">Click a step to edit it.</p>';}
+function autoArrange(){steps.forEach((s,i)=>{stepXY[i]={x:40+(i%2)*320,y:40+i*110};});render();}
+function showEditor(){
+  const i=selected, s=steps[i], k=stepKinds[i];
+  let h='<label>Kind</label><input value="'+k+'" disabled>';
+  h+='<label>JSON data</label><textarea id="edJson" rows="12">'+escapeHtml(JSON.stringify(s,null,2))+'</textarea>';
+  h+='<p class="muted">Fields: text/media_url/buttons/quick_replies for messages; prompt/field for capture; condition {field,operator,value}; randomizer {variants,weights}; delay {seconds,mode}; action {action,tag,field,value,sequence_id}; start_flow {flow_id}; ai_step {goal}; webhook {url,event}.</p>';
+  h+='<button class="btn" onclick="applyEditor()">Apply</button>';
+  document.getElementById('editor').innerHTML=h;
+}
+function applyEditor(){try{steps[selected]=JSON.parse(document.getElementById('edJson').value);render();document.getElementById('saveMsg').textContent='Edited — remember to save.';}catch(e){alert('Invalid JSON: '+e);}}
+function saveFlow(){
+  const payload={name:document.querySelector('h1').firstChild.textContent.trim(),
+    steps:steps.map((s,i)=>({kind:stepKinds[i],data:s,x:stepXY[i].x,y:stepXY[i].y}))};
+  fetch('/flows/{{ flow.id }}/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  .then(r=>r.json()).then(d=>{document.getElementById('saveMsg').textContent=d.ok?('Saved — now v'+d.version):('Error: '+d.error);});
+}
+render();
+</script>
+{% endblock %}

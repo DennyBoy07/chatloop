@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Integrations — ChatLoop{% endblock %}
+{% block content %}
+<h1>Integrations</h1>
+<p class="muted">All integrations are bring-your-own-key: add your own API key / webhook URL and they go live. Without a key, sync is simulated offline so you can test the flow.</p>
+{% for kind, name, desc in defs %}
+{% set s = saved.get(kind) %}
+<div class="card">
+<h3>{{ name }} {% if s and s.enabled %}<span class="badge">enabled</span>{% elif s %}<span class="badge grey">saved, disabled</span>{% endif %}</h3>
+<p class="muted">{{ desc }}</p>
+<form method="post">
+<input type="hidden" name="kind" value="{{ kind }}">
+{% if kind in ('zapier','make') %}
+<label>Webhook URL<input name="webhook_url" placeholder="https://hooks.zapier.com/…" value="{{ (s.config|fromjson).get('webhook_url','') if s else '' }}"></label>
+{% else %}
+<label>API key / token<input name="api_key" placeholder="paste your own key" value="{{ (s.config|fromjson).get('api_key','') if s else '' }}"></label>
+<label>Extra setting (list ID / sheet ID / store URL…)<input name="extra" value="{{ (s.config|fromjson).get('extra','') if s else '' }}"></label>
+{% endif %}
+<label><input type="checkbox" name="enabled" {% if s and s.enabled %}checked{% endif %} style="width:auto"> Enabled</label>
+<button class="btn">Save</button>
+{% if s and s.enabled %}<button class="btn secondary" formaction="/integrations/{{ kind }}/sync" formmethod="post">Test sync now</button>{% endif %}
+</form>
+</div>
+{% endfor %}
+{% endblock %}

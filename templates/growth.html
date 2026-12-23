@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Growth tools — ChatLoop{% endblock %}
+{% block content %}
+<h1>Growth tools</h1>
+<div class="card">
+<form method="post">
+<label>Type<select name="kind"><option value="qr">QR code (opens a flow)</option><option value="ref_url">Ref URL (trackable link)</option><option value="widget">Website widget</option><option value="fb_ad_cta">Facebook Ads CTA</option><option value="follow_gate">Follow gate</option><option value="landing">Landing page</option></select></label>
+<label>Name<input name="name" placeholder="e.g. Packaging QR"></label>
+<label>Target flow<select name="target_flow_id"><option value="">—</option>{% for f in flows %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></label>
+<label>Landing page text (landing pages only)<textarea name="text" rows="3"></textarea></label>
+<button class="btn">Create</button></form>
+</div>
+<h2>QR codes &amp; ref URLs</h2>
+<table><tr><th>Name</th><th>Type</th><th>Link</th><th></th></tr>
+{% for t in tools %}<tr><td>{{ t.name }}</td><td>{{ t.kind }}</td><td><a href="{{ t.url }}">{{ t.url }}</a></td>
+<td>{% if t.kind=='qr' %}<a class="btn small" href="/growth/{{ t.id }}/qr">View QR</a>{% endif %}
+<form class="inline" method="post" action="/growth/{{ t.id }}/delete"><button class="btn small danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">No growth tools yet.</td></tr>{% endfor %}
+</table>
+<h2>Landing pages</h2>
+<table><tr><th>Title</th><th>URL</th></tr>
+{% for p in pages %}<tr><td>{{ p.title }}</td><td><a href="/landing/{{ p.slug }}">/landing/{{ p.slug }}</a></td></tr>
+{% else %}<tr><td colspan="2" class="muted">No landing pages yet.</td></tr>{% endfor %}
+</table>
+<p><a class="btn secondary" href="/widget-snippet">Get the website widget embed snippet →</a></p>
+{% endblock %}

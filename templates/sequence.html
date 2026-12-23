@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sequence — ChatLoop{% endblock %}
+{% block content %}
+<h1>{{ seq.name }} <span class="badge {% if seq.status!='live' %}grey{% endif %}">{{ seq.status }}</span></h1>
+<h2>Steps</h2>
+<table><tr><th>#</th><th>Delay (hours)</th><th>Message</th></tr>
+{% for s in steps %}<tr><td>{{ loop.index }}</td><td>{{ s.delay_hours }}</td><td>{{ s.message }}</td></tr>{% endfor %}
+</table>
+<h2>Enrollments</h2>
+<table><tr><th>Contact</th><th>Next step</th><th>Status</th><th>Next at</th></tr>
+{% for e in enrollments %}<tr><td>{{ e.contact_name }}</td><td>{{ e.next_step + 1 }}</td><td>{{ e.status }}</td><td>{{ e.next_at or 'now' }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No enrollments — contacts join via the “subscribe to sequence” action step in a flow.</td></tr>{% endfor %}
+</table>
+{% endblock %}

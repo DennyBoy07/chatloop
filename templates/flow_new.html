@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}New flow — ChatLoop{% endblock %}
+{% block content %}
+<h1>New flow</h1>
+<div class="card">
+<form method="post">
+<label>Name<input name="name" value="Untitled Flow"></label>
+<label>Folder<input name="folder" value="General"></label>
+<button class="btn">Create &amp; open builder</button>
+</form>
+</div>
+{% endblock %}

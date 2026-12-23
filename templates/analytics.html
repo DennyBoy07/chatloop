@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Analytics — ChatLoop{% endblock %}
+{% block content %}
+<h1>Analytics</h1>
+<h2>Per-flow delivery / completion</h2>
+<table><tr><th>Flow</th><th>Sent</th><th>Completed</th><th>Broadcasts sent</th><th>Completion</th></tr>
+{% for f in per_flow %}<tr><td>{{ f.name }}</td><td>{{ f.sent or 0 }}</td><td>{{ f.completed or 0 }}</td><td>{{ f.broadcast_sent or 0 }}</td>
+<td>{% if f.sent %}{{ ((f.completed or 0) * 100 // f.sent) }}%{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No data yet.</td></tr>{% endfor %}</table>
+<h2>Link clicks</h2>
+<table><tr><th>Link</th><th>Clicks</th></tr>
+{% for c in clicks %}<tr><td>{{ c.link }}</td><td>{{ c.c }}</td></tr>
+{% else %}<tr><td colspan="2" class="muted">No link clicks tracked yet. POST /analytics/track-click with a link to record one.</td></tr>{% endfor %}</table>
+<h2>Geographic analytics</h2>
+<table><tr><th>Country</th><th>Contacts</th></tr>
+{% for g in geo %}<tr><td>{{ g.country }}</td><td>{{ g.c }}</td></tr>
+{% else %}<tr><td colspan="2" class="muted">Set a country on contacts to see geography.</td></tr>{% endfor %}</table>
+<h2>Conversion events</h2>
+<div class="card">
+<form method="post" action="/analytics/conversion">
+<label>Event name<input name="name" placeholder="e.g. purchase"></label>
+<label>Contact ID<input name="contact_id" placeholder="optional"></label>
+<label>Value<input name="value" type="number" step="0.01" value="0"></label>
+<button class="btn">Record conversion</button></form></div>
+<table><tr><th>Event</th><th>Count</th><th>Total value</th></tr>
+{% for c in conversions %}<tr><td>{{ c.name }}</td><td>{{ c.c }}</td><td>${{ c.total }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">No conversions recorded yet.</td></tr>{% endfor %}</table>
+<h2>Messages per day</h2>
+<table><tr><th>Day</th><th>Messages</th></tr>
+{% for d in daily %}<tr><td>{{ d.day }}</td><td>{{ d.c }}</td></tr>{% else %}<tr><td colspan="2" class="muted">No messages yet.</td></tr>{% endfor %}</table>
+{% endblock %}

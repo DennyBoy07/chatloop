@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Fields — ChatLoop{% endblock %}
+{% block content %}
+<h1>Fields</h1>
+<p class="muted">User Fields hold per-contact data · Bot Fields are global values shared across contacts (use {{company_name}} in messages) · System Fields are auto-filled (name, channel, …).</p>
+<div class="card">
+<form method="post">
+<label>Name<input name="name" placeholder="e.g. favourite_product"></label>
+<label>Scope<select name="scope"><option value="user">User field</option><option value="bot">Bot field</option><option value="system">System field</option></select></label>
+<label>Type<select name="type"><option>text</option><option>number</option><option>date</option><option>email</option></select></label>
+<label>Default value<input name="value"></label>
+<button class="btn">Add field</button></form>
+</div>
+<table><tr><th>Name</th><th>Scope</th><th>Type</th><th>Value</th></tr>
+{% for f in fields %}<tr><td>{{ f.name }}</td><td>{{ f.scope }}</td><td>{{ f.type }}</td><td>{{ f.value }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

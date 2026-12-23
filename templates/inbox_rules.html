@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Inbox rules — ChatLoop{% endblock %}
+{% block content %}
+<h1>Inbox rules</h1>
+<p class="muted">Auto-route new conversations: match a channel and/or keyword, then assign to an agent and add a label.</p>
+<div class="card">
+<form method="post">
+<label>Rule name<input name="name" placeholder="e.g. Pricing questions → sales"></label>
+<label>Channel<select name="channel"><option value="">Any channel</option>{% for k,v in channels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+<label>Keyword (in first message)<input name="keyword" placeholder="e.g. price"></label>
+<label>Assign to<select name="assign_to"><option value="">—</option>{% for u in users %}<option>{{ u.username }}</option>{% endfor %}</select></label>
+<label>Label<input name="label" placeholder="e.g. sales"></label>
+<button class="btn">Add rule</button></form>
+</div>
+<table><tr><th>Name</th><th>Condition</th><th>Assign to</th><th>Label</th></tr>
+{% for r in rules %}<tr><td>{{ r.name }}</td><td class="muted">{{ r.condition_json }}</td><td>{{ r.assign_to or '—' }}</td><td>{{ r.label or '—' }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No rules yet.</td></tr>{% endfor %}</table>
+{% endblock %}

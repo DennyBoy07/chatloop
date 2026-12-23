@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Conversation — ChatLoop{% endblock %}
+{% block content %}
+<h1>{{ contact.name or 'Contact' }} <span class="muted">· {{ contact.channel }} · {{ contact.email or '' }} {{ contact.phone or '' }}</span></h1>
+<p><a href="/contacts/{{ contact.id }}">View contact profile</a> · Tags: {% for t in contact.tags|fromjson %}<span class="pill">{{ t }}</span>{% endfor %}</p>
+{% if conv and conv.paused %}<div class="ok">⏸ Automation paused — human takeover active. <form class="inline" method="post"><input type="hidden" name="action" value="resume"><button class="btn small">Resume automation</button></form></div>{% endif %}
+<div class="card">
+{% for m in messages %}
+<div class="msg {{ m.direction }}"><b>{{ 'You' if m.direction=='out' else contact.name }}</b> <span class="muted">[{{ m.kind }}]</span><br>{{ m.text }}<br><span class="muted">{{ m.created }}</span></div>
+{% else %}<p class="muted">No messages yet.</p>{% endfor %}
+</div>
+{% if suggestions %}
+<div class="card"><h3>💡 Inbox AI suggestions</h3>
+{% for s in suggestions %}<div>• {{ s }}</div>{% endfor %}</div>
+{% endif %}
+<div class="card">
+<form method="post">
+<input type="hidden" name="action" value="reply">
+<label>Reply as human<input name="text" placeholder="Type a reply…"></label>
+<button class="btn">Send reply</button></form>
+<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+<form method="post"><input type="hidden" name="action" value="pause"><button class="btn secondary">⏸ Pause automation (take over)</button></form>
+<form method="post"><input type="hidden" name="action" value="assign"><select name="assignee">{% for u in users %}<option>{{ u.username }}</option>{% endfor %}</select><button class="btn secondary">Assign</button></form>
+<form method="post"><input type="hidden" name="action" value="label"><input name="label" placeholder="New label" style="width:130px"><button class="btn secondary">Add label</button></form>
+<form method="post"><input type="hidden" name="action" value="close"><button class="btn secondary">Close conversation</button></form>
+</div>
+</div>
+{% endblock %}

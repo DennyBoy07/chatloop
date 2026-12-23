@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Channels — ChatLoop{% endblock %}
+{% block content %}
+<h1>Channels</h1>
+<p class="muted">Each channel has a built-in <b>offline simulator</b> — flows run end-to-end in the Simulator with no live account. Live delivery needs your own credentials (Meta App Review for Instagram/Messenger/WhatsApp, a WhatsApp Business number, TikTok partner approval, Twilio for SMS, SMTP for email).</p>
+{% for c in channels %}
+<div class="card">
+<h3>{{ c.name }} {% if c.enabled %}<span class="badge">enabled</span>{% else %}<span class="badge grey">disabled</span>{% endif %} {% if c.simulator %}<span class="badge">simulator on</span>{% endif %}</h3>
+<form method="post">
+<input type="hidden" name="type" value="{{ c.type }}">
+{% if c.type in ('instagram','facebook','whatsapp','tiktok') %}
+<label>Access token / app credentials<input name="access_token" placeholder="paste your token (BYOK)" value="{{ (c.credentials|fromjson).get('access_token','') if c.credentials else '' }}"></label>
+<label>Page / Business ID<input name="page_id" value="{{ (c.credentials|fromjson).get('page_id','') if c.credentials else '' }}"></label>
+{% elif c.type=='telegram' %}
+<label>Bot token<input name="bot_token" placeholder="from @BotFather" value="{{ (c.credentials|fromjson).get('bot_token','') if c.credentials else '' }}"></label>
+{% elif c.type=='sms' %}
+<label>Twilio Account SID<input name="twilio_sid" value="{{ (c.credentials|fromjson).get('twilio_sid','') if c.credentials else '' }}"></label>
+<label>Twilio Auth Token<input name="twilio_token" value="{{ (c.credentials|fromjson).get('twilio_token','') if c.credentials else '' }}"></label>
+<label>Twilio phone number<input name="twilio_number" value="{{ (c.credentials|fromjson).get('twilio_number','') if c.credentials else '' }}"></label>
+{% elif c.type=='email' %}
+<label>SMTP host<input name="smtp_host" value="{{ (c.credentials|fromjson).get('smtp_host','') if c.credentials else '' }}"></label>
+<label>SMTP user<input name="smtp_user" value="{{ (c.credentials|fromjson).get('smtp_user','') if c.credentials else '' }}"></label>
+<label>SMTP password<input type="password" name="smtp_pass" value="{{ (c.credentials|fromjson).get('smtp_pass','') if c.credentials else '' }}"></label>
+{% endif %}
+<label><input type="checkbox" name="enabled" {% if c.enabled %}checked{% endif %} style="width:auto"> Enabled</label>
+<label><input type="checkbox" name="simulator" {% if c.simulator %}checked{% endif %} style="width:auto"> Offline simulator</label>
+<button class="btn">Save {{ c.name }}</button>
+</form>
+</div>
+{% endfor %}
+{% endblock %}
